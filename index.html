@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Business English Study Cards</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Sora:wght@400;600;700&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#0f1b2d;--navy-mid:#1a2d45;--navy-light:#243b55;
+  --teal:#00c9b1;--teal-dim:#009e8e;--gold:#f0b429;
+  --slate:#8fa3b8;--white:#f0f4f8;--card-bg:#172436;--card-border:#263d56;
+  --radius:18px;--shadow:0 8px 40px rgba(0,0,0,.45);
+  --correct:#22c55e;--wrong:#ef4444;--neutral:#3b82f6;
+}
+html{font-size:16px}
+body{background:var(--navy);color:var(--white);font-family:'Inter',sans-serif;min-height:100vh;display:flex;flex-direction:column}
+
+/* ── HEADER ── */
+header{background:var(--navy-mid);border-bottom:1px solid var(--card-border);padding:1.1rem 1.5rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.logo{font-family:'Sora',sans-serif;font-size:1.2rem;font-weight:700;color:var(--teal);letter-spacing:-.02em;flex-shrink:0}
+.logo span{color:var(--white)}
+.search-wrap{flex:1;min-width:180px;position:relative}
+.search-wrap svg{position:absolute;left:.75rem;top:50%;transform:translateY(-50%);opacity:.45;pointer-events:none}
+#search{width:100%;background:var(--navy-light);border:1px solid var(--card-border);border-radius:10px;color:var(--white);font-family:inherit;font-size:.88rem;padding:.55rem .75rem .55rem 2.3rem;outline:none;transition:border-color .2s}
+#search:focus{border-color:var(--teal)}
+#search::placeholder{color:var(--slate)}
+.nav-tabs{display:flex;gap:.4rem;flex-shrink:0}
+.nav-tab{background:var(--navy-light);border:1px solid var(--card-border);border-radius:10px;color:var(--slate);cursor:pointer;font-family:inherit;font-size:.82rem;font-weight:600;padding:.45rem 1.1rem;transition:all .18s;white-space:nowrap}
+.nav-tab:hover{border-color:var(--teal);color:var(--white)}
+.nav-tab.active{background:var(--teal);border-color:var(--teal);color:var(--navy)}
+
+/* ── FILTER BAR ── */
+.filter-bar{display:flex;gap:.5rem;flex-wrap:wrap;padding:.9rem 1.5rem;border-bottom:1px solid var(--card-border);background:var(--navy-mid)}
+.filter-btn{background:var(--navy-light);border:1px solid var(--card-border);border-radius:999px;color:var(--slate);cursor:pointer;font-family:inherit;font-size:.8rem;font-weight:500;padding:.35rem 1rem;transition:all .18s;white-space:nowrap}
+.filter-btn:hover{border-color:var(--teal);color:var(--white)}
+.filter-btn.active{background:var(--teal);border-color:var(--teal);color:var(--navy)}
+
+/* ── MAIN ── */
+main{flex:1;display:flex;flex-direction:column;align-items:center;padding:2rem 1rem 3rem;gap:1.5rem}
+.view{width:100%;display:flex;flex-direction:column;align-items:center;gap:1.5rem}
+.view.hidden{display:none!important}
+
+/* ── PROGRESS ROW ── */
+.progress-row{display:flex;align-items:center;gap:1rem;width:100%;max-width:680px}
+.progress-label{font-size:.82rem;color:var(--slate);white-space:nowrap;min-width:90px}
+.progress-bar-wrap{flex:1;height:5px;background:var(--navy-light);border-radius:999px;overflow:hidden}
+.progress-bar-fill{height:100%;background:linear-gradient(90deg,var(--teal),var(--gold));border-radius:999px;transition:width .35s ease}
+
+/* ── FLASHCARD ── */
+.card-stage{perspective:1200px;width:100%;max-width:680px;height:340px;cursor:pointer}
+.card-inner{position:relative;width:100%;height:100%;transition:transform .55s cubic-bezier(.4,0,.2,1);transform-style:preserve-3d}
+.card-stage.flipped .card-inner{transform:rotateY(180deg)}
+.card-face{position:absolute;inset:0;background:var(--card-bg);border:1px solid var(--card-border);border-radius:var(--radius);box-shadow:var(--shadow);backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;padding:1.8rem 2rem;overflow:hidden}
+.card-back{transform:rotateY(180deg)}
+.card-tag{display:inline-flex;align-items:center;border-radius:999px;font-size:.7rem;font-weight:600;letter-spacing:.05em;padding:.22rem .75rem;text-transform:uppercase;margin-bottom:.9rem;width:fit-content}
+.tag-terms{background:rgba(14,111,181,.18);color:#5bb8ff;border:1px solid rgba(14,111,181,.35)}
+.tag-idioms{background:rgba(181,70,14,.18);color:#ffaa7a;border:1px solid rgba(181,70,14,.35)}
+.tag-negotiation{background:rgba(26,127,110,.18);color:#4de8d1;border:1px solid rgba(26,127,110,.35)}
+.tag-interview{background:rgba(91,79,207,.18);color:#b0a7ff;border:1px solid rgba(91,79,207,.35)}
+.card-hint{font-size:.73rem;color:var(--slate);margin-top:auto;text-align:center;letter-spacing:.03em}
+.front-term{font-family:'Sora',sans-serif;font-size:clamp(1.3rem,4vw,2rem);font-weight:700;color:var(--white);line-height:1.2;flex:1;display:flex;align-items:center}
+.back-content{flex:1;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--card-border) transparent}
+.back-content::-webkit-scrollbar{width:4px}
+.back-content::-webkit-scrollbar-thumb{background:var(--card-border);border-radius:99px}
+.back-label{font-size:.7rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--teal);margin-bottom:.3rem;margin-top:.85rem}
+.back-label:first-child{margin-top:0}
+.back-text{font-size:.92rem;line-height:1.6;color:#ccdaea;white-space:pre-line}
+.back-example{font-size:.88rem;color:var(--gold);font-style:italic;line-height:1.55;border-left:2px solid var(--gold);padding-left:.75rem;margin-top:.25rem;white-space:pre-line}
+
+/* ── CONTROLS ── */
+.controls{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;justify-content:center;width:100%;max-width:680px}
+.btn{background:var(--navy-light);border:1px solid var(--card-border);border-radius:12px;color:var(--white);cursor:pointer;font-family:inherit;font-size:.88rem;font-weight:500;padding:.65rem 1.3rem;transition:all .18s;display:flex;align-items:center;gap:.4rem}
+.btn:hover{border-color:var(--teal);color:var(--teal)}
+.btn-flip{background:var(--teal);border-color:var(--teal);color:var(--navy);font-weight:600}
+.btn-flip:hover{background:var(--teal-dim);border-color:var(--teal-dim);color:var(--navy)}
+.btn:disabled{opacity:.3;cursor:not-allowed}
+.btn-quiz-start{background:linear-gradient(135deg,var(--teal),#0ea5e9);border:none;color:var(--navy);font-weight:700;font-size:1rem;padding:.8rem 2rem;border-radius:14px;cursor:pointer;font-family:inherit;transition:opacity .2s}
+.btn-quiz-start:hover{opacity:.88}
+.no-results{text-align:center;color:var(--slate);font-size:1rem;padding:3rem 1rem}
+
+/* ═══════════════════════════════════════
+   QUIZ VIEW
+═══════════════════════════════════════ */
+#quiz-view{max-width:720px;margin:0 auto;width:100%}
+
+/* setup panel */
+.quiz-setup{background:var(--card-bg);border:1px solid var(--card-border);border-radius:var(--radius);padding:2rem;display:flex;flex-direction:column;gap:1.4rem;width:100%}
+.quiz-setup h2{font-family:'Sora',sans-serif;font-size:1.5rem;font-weight:700;color:var(--teal)}
+.quiz-setup p{color:var(--slate);font-size:.9rem;line-height:1.5}
+.setup-row{display:flex;flex-direction:column;gap:.5rem}
+.setup-row label{font-size:.82rem;font-weight:600;color:var(--slate);letter-spacing:.05em;text-transform:uppercase}
+.setup-select,.setup-number{background:var(--navy-light);border:1px solid var(--card-border);border-radius:10px;color:var(--white);font-family:inherit;font-size:.92rem;padding:.6rem 1rem;outline:none;width:100%;max-width:320px;transition:border-color .2s}
+.setup-select:focus,.setup-number:focus{border-color:var(--teal)}
+.setup-number{max-width:120px}
+.setup-actions{display:flex;gap:.75rem;flex-wrap:wrap;align-items:center;margin-top:.5rem}
+
+/* quiz in progress */
+.quiz-panel{display:flex;flex-direction:column;gap:1.2rem;width:100%}
+.quiz-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem}
+.quiz-meta{font-size:.82rem;color:var(--slate)}
+.quiz-score-live{font-size:.82rem;font-weight:600;color:var(--teal)}
+.quiz-q-card{background:var(--card-bg);border:1px solid var(--card-border);border-radius:var(--radius);padding:1.8rem 2rem;display:flex;flex-direction:column;gap:1rem}
+.quiz-q-tag{display:inline-flex;align-items:center;border-radius:999px;font-size:.7rem;font-weight:600;letter-spacing:.05em;padding:.22rem .75rem;text-transform:uppercase;width:fit-content}
+.quiz-question{font-family:'Sora',sans-serif;font-size:1.05rem;font-weight:600;color:var(--white);line-height:1.4}
+.quiz-options{display:flex;flex-direction:column;gap:.7rem}
+.quiz-opt{background:var(--navy-light);border:1.5px solid var(--card-border);border-radius:12px;color:var(--white);cursor:pointer;font-family:inherit;font-size:.9rem;line-height:1.45;padding:.85rem 1.1rem;text-align:left;transition:all .18s;display:flex;align-items:flex-start;gap:.75rem}
+.quiz-opt:hover:not(:disabled){border-color:var(--teal);background:rgba(0,201,177,.07)}
+.quiz-opt:disabled{cursor:default}
+.quiz-opt .opt-letter{background:var(--navy);border:1px solid var(--card-border);border-radius:6px;color:var(--slate);font-size:.75rem;font-weight:700;min-width:24px;height:24px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:.05rem;transition:all .18s}
+.quiz-opt.correct{border-color:var(--correct);background:rgba(34,197,94,.1)}
+.quiz-opt.correct .opt-letter{background:var(--correct);border-color:var(--correct);color:#fff}
+.quiz-opt.wrong{border-color:var(--wrong);background:rgba(239,68,68,.1)}
+.quiz-opt.wrong .opt-letter{background:var(--wrong);border-color:var(--wrong);color:#fff}
+.quiz-opt.reveal-correct{border-color:var(--correct);background:rgba(34,197,94,.06)}
+.quiz-opt.reveal-correct .opt-letter{background:rgba(34,197,94,.3);border-color:var(--correct);color:#fff}
+.quiz-feedback{border-radius:12px;font-size:.88rem;line-height:1.5;padding:.9rem 1.1rem;display:none}
+.quiz-feedback.show{display:block}
+.quiz-feedback.fb-correct{background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.3);color:#86efac}
+.quiz-feedback.fb-wrong{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.3);color:#fca5a5}
+.quiz-feedback strong{display:block;margin-bottom:.25rem}
+.quiz-nav{display:flex;justify-content:flex-end}
+.btn-next-q{background:var(--teal);border:none;border-radius:12px;color:var(--navy);cursor:pointer;font-family:inherit;font-size:.9rem;font-weight:700;padding:.7rem 1.6rem;transition:opacity .2s;display:none}
+.btn-next-q.show{display:inline-flex}
+.btn-next-q:hover{opacity:.85}
+
+/* results panel */
+.quiz-results{background:var(--card-bg);border:1px solid var(--card-border);border-radius:var(--radius);padding:2rem;display:flex;flex-direction:column;gap:1.4rem;width:100%;align-items:center;text-align:center}
+.result-score-ring{position:relative;width:130px;height:130px;margin:0 auto}
+.result-score-ring svg{transform:rotate(-90deg)}
+.result-score-ring .ring-bg{fill:none;stroke:var(--navy-light);stroke-width:10}
+.result-score-ring .ring-fill{fill:none;stroke-width:10;stroke-linecap:round;transition:stroke-dashoffset 1s ease}
+.result-pct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Sora',sans-serif;font-size:1.8rem;font-weight:700}
+.result-title{font-family:'Sora',sans-serif;font-size:1.4rem;font-weight:700}
+.result-sub{color:var(--slate);font-size:.92rem}
+.result-breakdown{display:flex;gap:1.5rem;justify-content:center;flex-wrap:wrap}
+.rb-item{display:flex;flex-direction:column;align-items:center;gap:.3rem}
+.rb-num{font-family:'Sora',sans-serif;font-size:1.6rem;font-weight:700}
+.rb-label{font-size:.75rem;color:var(--slate);text-transform:uppercase;letter-spacing:.06em}
+.result-actions{display:flex;gap:.75rem;flex-wrap:wrap;justify-content:center}
+.result-review{width:100%;text-align:left}
+.result-review h3{font-size:.9rem;font-weight:600;color:var(--slate);letter-spacing:.04em;text-transform:uppercase;margin-bottom:.8rem}
+.review-item{border-radius:12px;padding:.85rem 1rem;margin-bottom:.55rem;font-size:.88rem;line-height:1.5}
+.review-item.ri-correct{background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.2)}
+.review-item.ri-wrong{background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2)}
+.review-item .ri-q{font-weight:600;color:var(--white);margin-bottom:.3rem}
+.review-item .ri-yours{color:#fca5a5;font-size:.83rem}
+.review-item .ri-correct-ans{color:#86efac;font-size:.83rem}
+.review-item .ri-ok{color:#86efac;font-size:.83rem}
+
+@media(max-width:520px){
+  .card-stage{height:300px}
+  .card-face{padding:1.3rem 1.2rem}
+  header{padding:.9rem 1rem}
+  .filter-bar{padding:.75rem 1rem}
+  .quiz-q-card{padding:1.3rem 1.2rem}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Business<span>English</span></div>
+  <div class="search-wrap" id="search-wrap">
+    <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input id="search" type="text" placeholder="Search cards…" autocomplete="off">
+  </div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" id="tab-cards">📚 Flashcards</button>
+    <button class="nav-tab" id="tab-quiz">📝 Mini Exam</button>
+  </div>
+</header>
+
+<div class="filter-bar" id="filter-bar">
+  <button class="filter-btn active" data-cat="all">All</button>
+  <button class="filter-btn" data-cat="terms">Business Terms</button>
+  <button class="filter-btn" data-cat="idioms">Business Idioms</button>
+  <button class="filter-btn" data-cat="negotiation">Negotiation</button>
+  <button class="filter-btn" data-cat="interview">Job Interview</button>
+</div>
+
+<main>
+
+  <!-- ══════════ FLASHCARD VIEW ══════════ -->
+  <div class="view" id="cards-view">
+    <div class="progress-row">
+      <div class="progress-label" id="prog-label">Card 1 of 1</div>
+      <div class="progress-bar-wrap"><div class="progress-bar-fill" id="prog-fill" style="width:0%"></div></div>
+    </div>
+    <div class="card-stage" id="card-stage">
+      <div class="card-inner" id="card-inner">
+        <div class="card-face card-front">
+          <div class="card-tag" id="front-tag"></div>
+          <div class="front-term" id="front-term"></div>
+          <div class="card-hint">Tap or click to reveal answer</div>
+        </div>
+        <div class="card-face card-back">
+          <div class="card-tag" id="back-tag"></div>
+          <div class="back-content" id="back-content"></div>
+          <div class="card-hint">Tap or click to flip back</div>
+        </div>
+      </div>
+    </div>
+    <div class="controls">
+      <button class="btn" id="btn-prev">← Prev</button>
+      <button class="btn btn-flip" id="btn-flip">Flip</button>
+      <button class="btn" id="btn-next">Next →</button>
+      <button class="btn" id="btn-random">⇌ Random</button>
+    </div>
+  </div>
+
+  <!-- ══════════ QUIZ VIEW ══════════ -->
+  <div class="view hidden" id="quiz-view">
+
+    <!-- SETUP -->
+    <div class="quiz-setup" id="quiz-setup">
+      <h2>📝 Mini Exam</h2>
+      <p>Test your knowledge with random multiple-choice questions. Choose a category and how many questions you want.</p>
+      <div class="setup-row">
+        <label>Category</label>
+        <select class="setup-select" id="quiz-cat">
+          <option value="all">All categories</option>
+          <option value="terms">Business Terms</option>
+          <option value="idioms">Business Idioms</option>
+          <option value="negotiation">Negotiation</option>
+          <option value="interview">Job Interview</option>
+        </select>
+      </div>
+      <div class="setup-row">
+        <label>Number of questions</label>
+        <input class="setup-number" id="quiz-count" type="number" min="5" max="50" value="10">
+      </div>
+      <div class="setup-actions">
+        <button class="btn-quiz-start" id="btn-start-quiz">Start Exam →</button>
+      </div>
+    </div>
+
+    <!-- IN PROGRESS -->
+    <div class="quiz-panel hidden" id="quiz-panel">
+      <div class="quiz-header">
+        <div class="quiz-meta" id="quiz-meta">Question 1 of 10</div>
+        <div class="quiz-score-live" id="quiz-score-live">Score: 0</div>
+      </div>
+      <div class="progress-row" style="margin-bottom:-.5rem">
+        <div class="progress-bar-wrap" style="height:6px"><div class="progress-bar-fill" id="quiz-prog-fill" style="width:0%"></div></div>
+      </div>
+      <div class="quiz-q-card">
+        <div class="quiz-q-tag card-tag" id="quiz-q-tag"></div>
+        <div class="quiz-question" id="quiz-question"></div>
+        <div class="quiz-options" id="quiz-options"></div>
+        <div class="quiz-feedback" id="quiz-feedback"></div>
+      </div>
+      <div class="quiz-nav">
+        <button class="btn-next-q" id="btn-next-q">Next question →</button>
+      </div>
+    </div>
+
+    <!-- RESULTS -->
+    <div class="quiz-results hidden" id="quiz-results">
+      <div class="result-score-ring" id="score-ring">
+        <svg viewBox="0 0 130 130" width="130" height="130">
+          <circle class="ring-bg" cx="65" cy="65" r="55"/>
+          <circle class="ring-fill" id="ring-fill" cx="65" cy="65" r="55"/>
+        </svg>
+        <div class="result-pct" id="result-pct"></div>
+      </div>
+      <div class="result-title" id="result-title"></div>
+      <div class="result-sub" id="result-sub"></div>
+      <div class="result-breakdown">
+        <div class="rb-item"><div class="rb-num" id="rb-correct" style="color:var(--correct)">0</div><div class="rb-label">Correct</div></div>
+        <div class="rb-item"><div class="rb-num" id="rb-wrong" style="color:var(--wrong)">0</div><div class="rb-label">Wrong</div></div>
+        <div class="rb-item"><div class="rb-num" id="rb-total">0</div><div class="rb-label">Total</div></div>
+      </div>
+      <div class="result-actions">
+        <button class="btn" id="btn-retry">🔄 Try Again</button>
+        <button class="btn btn-flip" id="btn-new-quiz">New Exam</button>
+      </div>
+      <div class="result-review" id="result-review"></div>
+    </div>
+
+  </div><!-- /quiz-view -->
+
+</main>
+
+<script>
+/* ════════════════════════════════════════════════════════════
+   DATA
+════════════════════════════════════════════════════════════ */
+const ALL_CARDS = [
+  {cat:"terms",front:"Revenue",back:{def:"The total amount of money a company earns from selling products or services.",ex:"A bakery makes $500 in sales in one day — that is its revenue."}},
+  {cat:"terms",front:"Profit",back:{def:"The money a company keeps after paying all its costs and expenses.",ex:"If a store earns $1,000 and spends $700, its profit is $300."}},
+  {cat:"terms",front:"Loss",back:{def:"When a business's expenses are higher than its revenue.",ex:"If a café earns $400 but spends $600, it has a loss of $200."}},
+  {cat:"terms",front:"Expenses",back:{def:"All the costs required to run a business.",ex:"Rent, salaries, and electricity are common expenses."}},
+  {cat:"terms",front:"Budget",back:{def:"A plan showing how much money will be earned and spent, or the money available for certain actions.",ex:"A company creates a monthly budget to avoid overspending."}},
+  {cat:"terms",front:"Cash Flow",back:{def:"The movement of money coming in and going out of a business.",ex:"Receiving payments increases cash flow; paying bills decreases it."}},
+  {cat:"terms",front:"Investment",back:{def:"Money put into a business or project to earn more in the future.",ex:"Buying new machines to increase production."}},
+  {cat:"terms",front:"Stakeholders",back:{def:"Anyone affected by a company's decisions or operations.",ex:"Employees, customers, suppliers, and investors are stakeholders."}},
+  {cat:"terms",front:"Shareholder",back:{def:"A person or company that owns shares (parts) of a business.",ex:"Someone who buys stocks from Apple becomes a shareholder."}},
+  {cat:"terms",front:"Asset",back:{def:"Something valuable a business owns.",ex:"Computers, buildings, vehicles, and cash are assets."}},
+  {cat:"terms",front:"Liability",back:{def:"Money a company owes to others.",ex:"Loans from the bank are liabilities."}},
+  {cat:"terms",front:"Equity",back:{def:"The value of ownership in a company after liabilities are removed.",ex:"If a company has $100,000 in assets and $40,000 in liabilities, equity is $60,000."}},
+  {cat:"terms",front:"Market",back:{def:"A group of buyers and sellers interacting to exchange goods or services.",ex:"The smartphone market includes Apple, Samsung, Xiaomi, etc."}},
+  {cat:"terms",front:"Target Market",back:{def:"The specific group of people a business aims to sell to.",ex:"A baby clothing brand targets new parents."}},
+  {cat:"terms",front:"Brand",back:{def:"The identity of a company, including its name, logo, and reputation.",ex:"Nike's brand includes its swoosh logo and 'Just Do It' message."}},
+  {cat:"terms",front:"Branding",back:{def:"Actions that create and strengthen a company's brand.",ex:"Using consistent colors and messaging across ads."}},
+  {cat:"terms",front:"Marketing",back:{def:"Activities to promote a product or service and attract customers.",ex:"Social media ads, posters, and discounts are marketing tools."}},
+  {cat:"terms",front:"Advertising",back:{def:"Paid communication to inform or persuade customers.",ex:"A YouTube ad showing a new phone."}},
+  {cat:"terms",front:"Customer Service",back:{def:"Support provided to customers before, during, and after a purchase.",ex:"Helping a customer return a defective product."}},
+  {cat:"terms",front:"Client",back:{def:"A person who receives professional services.",ex:"A business lawyer works with clients, not customers."}},
+  {cat:"terms",front:"Consumer",back:{def:"The final person who uses a product.",ex:"Buying bread to eat makes you a consumer."}},
+  {cat:"terms",front:"Product",back:{def:"A physical item a business sells.",ex:"Shoes, phones, and cars are products."}},
+  {cat:"terms",front:"Service",back:{def:"Work done for a customer instead of a physical item.",ex:"Haircuts, cleaning services, or consulting."}},
+  {cat:"terms",front:"Innovation",back:{def:"Creating new ideas, products, or methods.",ex:"Electric cars are examples of innovation."}},
+  {cat:"terms",front:"Entrepreneur",back:{def:"A person who starts and manages a business.",ex:"Someone who opens a small restaurant."}},
+  {cat:"terms",front:"Startup",back:{def:"A new business focused on fast growth and new ideas.",ex:"A company developing a new app."}},
+  {cat:"terms",front:"Business Model",back:{def:"How a company plans to make money.",ex:"Platforms like Netflix use a subscription business model."}},
+  {cat:"terms",front:"E-commerce",back:{def:"Buying and selling goods online.",ex:"Shopping on Amazon or Mercado Libre."}},
+  {cat:"terms",front:"Digital Marketing",back:{def:"Promoting products using online tools.",ex:"Posting ads on Instagram."}},
+  {cat:"terms",front:"SEO (Search Engine Optimization)",back:{def:"Improving a website so it appears higher in search results.",ex:"Using keywords to get a website on the first page of Google."}},
+  {cat:"terms",front:"KPIs (Key Performance Indicators)",back:{def:"Important numbers that show how well a business is doing.",ex:"Monthly sales or customer satisfaction scores."}},
+  {cat:"terms",front:"ROI (Return on Investment)",back:{def:"How much profit is gained from an investment.",ex:"Spending $100 on ads and making $300 in sales."}},
+  {cat:"terms",front:"B2B (Business-to-Business)",back:{def:"Companies selling products or services to other companies.",ex:"A software company selling tools to another business."}},
+  {cat:"terms",front:"B2C (Business-to-Consumer)",back:{def:"Companies selling directly to individual customers.",ex:"A clothing store selling shirts to shoppers."}},
+  {cat:"terms",front:"Supply Chain",back:{def:"All steps involved in making and delivering a product.",ex:"From raw materials → factory → warehouse → store."}},
+  {cat:"terms",front:"Logistics",back:{def:"Planning and managing the movement of goods.",ex:"Delivering packages from a warehouse to homes."}},
+  {cat:"terms",front:"Inventory",back:{def:"The products a company has ready to sell.",ex:"A store keeps inventory of shoes in different sizes."}},
+  {cat:"terms",front:"Outsourcing",back:{def:"Hiring another company to do work instead of doing it internally.",ex:"Outsourcing customer support to a call center."}},
+  {cat:"terms",front:"Freelancer",back:{def:"An independent worker hired for specific projects.",ex:"A company hires a freelance designer for a new logo."}},
+  {cat:"terms",front:"Contract",back:{def:"A legal agreement between two or more parties.",ex:"A contract states how much a freelancer will be paid."}},
+  {cat:"terms",front:"Negotiation",back:{def:"Discussions to reach an agreement.",ex:"A supplier and a store negotiate product prices."}},
+  {cat:"terms",front:"Leadership",back:{def:"The ability to guide and motivate people.",ex:"A manager who inspires employees shows leadership."}},
+  {cat:"terms",front:"Management",back:{def:"Coordinating and overseeing business activities.",ex:"Managing schedules and organizing tasks."}},
+  {cat:"terms",front:"HR (Human Resources)",back:{def:"The department responsible for recruiting, training, and employee relations.",ex:"HR hires new workers and manages payroll."}},
+  {cat:"terms",front:"Recruitment",back:{def:"Finding and hiring new employees.",ex:"Posting job ads and interviewing candidates."}},
+  {cat:"terms",front:"Training",back:{def:"Teaching employees new skills or knowledge.",ex:"Training a new worker on how to use company software."}},
+  {cat:"terms",front:"Teamwork",back:{def:"Working together to achieve a shared goal.",ex:"A team collaborates to finish a project on time."}},
+  {cat:"terms",front:"Deadline",back:{def:"The final date or time something must be completed.",ex:"A report must be finished by Friday."}},
+  {cat:"terms",front:"Goal",back:{def:"A desired result a business wants to achieve.",ex:"Increasing sales by 10% this year."}},
+  {cat:"terms",front:"Strategy",back:{def:"A long-term plan to reach goals.",ex:"Increase the advertisement budget in order to increase the sales."}},
+  {cat:"terms",front:"Mission Statement",back:{def:"A short description of a company's purpose, values, and what it aims to do every day.",ex:"'To provide affordable, healthy meals to every family.'"}},
+  {cat:"terms",front:"Vision Statement",back:{def:"A future-focused statement explaining what the company wants to become.",ex:"'To be the world's most trusted sustainable food brand.'"}},
+  {cat:"terms",front:"SWOT Analysis",back:{def:"A tool to study a company's strengths, weaknesses, opportunities, and threats.",ex:"A business reviews its strong customer service (strength) and new competitors (threat)."}},
+  {cat:"terms",front:"Competitor",back:{def:"Another business that offers similar products or services.",ex:"Coca-Cola and Pepsi are competitors."}},
+  {cat:"terms",front:"Market Research",back:{def:"Collecting information about customers, competitors, and market conditions.",ex:"A company surveys customers to learn what features they want."}},
+  {cat:"terms",front:"Pricing Strategy",back:{def:"The method a company uses to set product prices.",ex:"A new restaurant sets lower prices at opening to attract customers."}},
+  {cat:"terms",front:"Break-even Point",back:{def:"When total revenue equals total costs — no profit, no loss.",ex:"A bakery must sell 100 cupcakes per day to break even."}},
+  {cat:"terms",front:"Partnership",back:{def:"A business owned by two or more people who share profits and responsibilities, or when two companies decide to work together for mutual benefits.",ex:"Two friends open a small coffee shop together."}},
+  {cat:"terms",front:"Corporation",back:{def:"A large company that is legally separate from the people who own it.",ex:"Google is a corporation."}},
+  {cat:"terms",front:"Franchise",back:{def:"A business that uses another company's brand, products, and business model by paying fees.",ex:"Someone opens a Carl's Jr restaurant as a franchisee."}},
+  {cat:"terms",front:"Merger",back:{def:"When two companies join together to form one company.",ex:"Two airlines combine to become a larger airline."}},
+  {cat:"terms",front:"Acquisition",back:{def:"When one company buys another company.",ex:"Facebook buying Instagram."}},
+  {cat:"terms",front:"Entrepreneurship",back:{def:"The process of starting and running a business.",ex:"Launching a new online clothing brand."}},
+  {cat:"terms",front:"Networking",back:{def:"Building professional relationships for opportunities and support.",ex:"Meeting other business owners at a conference."}},
+  {cat:"terms",front:"Pitch",back:{def:"A short, persuasive presentation to attract customers or investors.",ex:"A startup founder explains her app to investors in a 2-minute pitch."}},
+  {cat:"terms",front:"Funding",back:{def:"Money that supports the start or growth of a business.",ex:"A business receives $50,000 from an investor."}},
+  {cat:"terms",front:"Venture Capital",back:{def:"Investment from firms or wealthy individuals given to high-growth startups.",ex:"A tech startup gets $1 million from a venture capital firm."}},
+  {cat:"terms",front:"Risk Management",back:{def:"Identifying and reducing possible problems that could hurt the business.",ex:"A company buys insurance to protect against accidents."}},
+  {cat:"terms",front:"Compliance",back:{def:"Following legal rules, industry regulations, and company policies.",ex:"A pharmacy follows government safety laws for selling medicine."}},
+  {cat:"terms",front:"Corporate Culture",back:{def:"The shared values, behaviors, and attitudes in a company.",ex:"A business that encourages teamwork and creativity has a positive culture."}},
+  {cat:"terms",front:"Productivity",back:{def:"How efficiently work is done, usually measured by output.",ex:"Completing more tasks in less time shows higher productivity."}},
+  {cat:"terms",front:"Remote Work",back:{def:"Working from home or anywhere outside the office.",ex:"Employees use Zoom to work from home."}},
+  {cat:"terms",front:"Hybrid Work",back:{def:"A mix of working in the office and working remotely.",ex:"Employees go to the office three days per week and work from home two days."}},
+  {cat:"terms",front:"CRM (Customer Relationship Management)",back:{def:"Tools and strategies to track customer interactions and improve relationships.",ex:"A company uses a CRM system like Salesforce to organize customer data."}},
+  {cat:"terms",front:"SaaS (Software as a Service)",back:{def:"Software accessed online by subscription instead of installation.",ex:"Using Canva or Google Workspace."}},
+  {cat:"terms",front:"Cloud Computing",back:{def:"Storing and accessing programs and data online instead of on a local computer.",ex:"Saving files on Google Drive."}},
+  {cat:"terms",front:"Data Analytics",back:{def:"Using data to identify patterns and make better business decisions.",ex:"A store analyzes sales data to find the most popular products."}},
+  {cat:"terms",front:"Cybersecurity",back:{def:"Protecting computers, networks, and data from digital attacks.",ex:"Using firewalls and strong passwords."}},
+  {cat:"terms",front:"Sustainability",back:{def:"Business practices that protect the environment and use resources responsibly.",ex:"A company switches to renewable energy."}},
+  {cat:"terms",front:"Quality Assurance",back:{def:"Checking that products or services meet certain standards before selling them.",ex:"Testing phones for defects before shipping them."}},
+
+  {cat:"idioms",front:"Get a business off the ground",back:{def:"To successfully launch or start a business so it is operating and open to the public.",ex:"After finding the right investors and securing enough capital, we finally got our business off the ground and opened our first store in California."}},
+  {cat:"idioms",front:"From the ground up",back:{def:"To build a business or project starting from zero, from the very beginning.",ex:"Have you read the news about the enterprising 12-year-old who's building her business from the ground up?"}},
+  {cat:"idioms",front:"Long shot",back:{def:"Something that has a very small chance of happening or succeeding.",ex:"Landing such a high-paying job is a long shot but I'm still going to give it a try."}},
+  {cat:"idioms",front:"Bring to the table",back:{def:"To bring something of use or benefit — such as skills or experience — to a job or business activity.",ex:"We need someone on the team who can bring project management experience to the table."}},
+  {cat:"idioms",front:"Learning the ropes",back:{def:"To learn how to do your job or a task, especially with no prior experience. 'Teach someone the ropes' means helping a new employee understand their role.",ex:"It's great but I've only been there for two weeks so I'm still learning the ropes. I've got a great manager who's been teaching me the ropes, so I'm learning quickly!"}},
+  {cat:"idioms",front:"Learning curve",back:{def:"The progress someone has to make to gain experience or learn a new skill set. A steep learning curve indicates the task may be difficult.",ex:"She is welcome to join our team, but there will be a steep learning curve."}},
+  {cat:"idioms",front:"Win-win situation",back:{def:"A situation where everybody involved benefits from the outcome. Often used during negotiations where both parties receive something they need.",ex:"The deal is simple, we give them office space and they give us the new equipment that we need. It sounds like a win-win situation to me!"}},
+  {cat:"idioms",front:"Get down to business",back:{def:"To stop making small talk and start seriously focusing on the actual work at hand.",ex:"We've got plenty of topics to cover in today's meeting so let's get down to business."}},
+  {cat:"idioms",front:"Small talk",back:{def:"A polite conversation about unimportant things, often between people who are meeting for the first time.",ex:"I soon learned how to make small talk with people at formal receptions."}},
+  {cat:"idioms",front:"Go the extra mile",back:{def:"To give more effort or do more than what is expected of you.",ex:"Anyone would be glad to have Pam on their team. She's a great team player and is always willing to go the extra mile."}},
+  {cat:"idioms",front:"Smooth sailing",back:{def:"When everything is going well and without any problems.",ex:"Once the company overcame the country's bureaucracy, it was smooth sailing from then on."}},
+  {cat:"idioms",front:"A ballpark number / estimate / figure",back:{def:"Giving a very rough estimate of a value, time, or number. A ballpark is very large, so it implies a wide range.",ex:"To give you a ballpark figure, the new project will take between one and three months to complete."}},
+  {cat:"idioms",front:"Overplay your hand",back:{def:"Being overly confident in your abilities or chances of success, which ends up working as a disadvantage.",ex:"Robert overplayed his hand and couldn't finish his work on time."}},
+  {cat:"idioms",front:"The big picture",back:{def:"To look at a situation as a whole rather than focusing only on the details.",ex:"He focused so much on small things that he failed to see the big picture and had to close his business."}},
+  {cat:"idioms",front:"In a nutshell",back:{def:"To give a summary about something, or to explain something using as few words as possible.",ex:"This book is about successful businesspeople. In a nutshell, it's a manual of how to grow a successful business."}},
+  {cat:"idioms",front:"Gray area",back:{def:"A situation that is uncertain, with no clear rules, where it is difficult to say if something is right or wrong.",ex:"You have many good points in your proposal but there's one gray area we need to discuss."}},
+  {cat:"idioms",front:"Red tape",back:{def:"Excessive regulations and rules that you need to comply with before you can get your work done.",ex:"Our project is stalled because we ran into some red tape."}},
+  {cat:"idioms",front:"Back to square one",back:{def:"To start over, or to go back to the beginning.",ex:"I wish I'd saved my spreadsheet before the server crashed. Now I'm back to square one."}},
+  {cat:"idioms",front:"Walking papers",back:{def:"A notice that you are being fired or laid off from your job.",ex:"Did you hear? The boss just gave Brett his walking papers!"}},
+  {cat:"idioms",front:"The wrong end of the stick",back:{def:"A total misunderstanding of a situation, plan, or idea.",ex:"David is not in charge of this project… Sarah is. Seems like you got the wrong end of the stick."}},
+  {cat:"idioms",front:"Call it a day",back:{def:"When your work has been completed for the day, or when you decide to stop working on an activity.",ex:"Now that we've completed the outline for the new project, let's call it a day."}},
+
+  {cat:"negotiation",front:"What is Negotiation?",back:{def:"Negotiation is when two or more parties with competing interests come to an agreement. Through back-and-forth bargaining activity, the parties can reach creative solutions to a potentially adversarial situation.",ex:""}},
+  {cat:"negotiation",front:"Negotiation Type: Adversarial",back:{def:"The parties openly compete against each other. Each party acknowledges that the stakes are high and that if one side wins, the other will lose. It can involve bad-faith tactics that lead to breakdowns in the process.",ex:""}},
+  {cat:"negotiation",front:"Negotiation Type: Distributive",back:{def:"Also known as a zero-sum or win-lose negotiation, it is a negotiation over a fixed or finite resource. It requires any party's gain to come at the other's expense. Requires clear priorities, persistence, and emotional control.",ex:""}},
+  {cat:"negotiation",front:"Negotiation Type: Integrative",back:{def:"Also known as collaborative negotiation. Parties negotiate over more than one area or resource, making it possible for both parties to come out ahead — a win-win negotiation.",ex:""}},
+  {cat:"negotiation",front:"Negotiation Type: Multiparty",back:{def:"Involves more than two parties seeking a solution. Complex and requires careful organization, but more parties often means more opportunities for gain and integrative outcomes.",ex:""}},
+  {cat:"negotiation",front:"Negotiation Type: Principled",back:{def:"Relies on the principles and standards of the negotiators to reach an integrative agreement. Seeks solutions that work for all parties and avoids hard bargaining or deception. A principled negotiator is always on the lookout for mutual gain.",ex:""}},
+  {cat:"negotiation",front:"Negotiation Type: Team",back:{def:"Each party has a team of negotiators working together. Requires coordination and specialization. The distribution of responsibilities can lead to greater effectiveness from the team as a whole.",ex:""}},
+  {cat:"negotiation",front:"Negotiation Strategy: BATNA",back:{def:"Best Alternative to a Negotiated Agreement. When both sides are steadfast, you must explore BATNA — what happens if you can't reach an agreement. It should ideally make concessions to both sides.",ex:"A worker insists on a raise; boss refuses. BATNA: the worker stays 6 more months at current rate, then leaves."}},
+  {cat:"negotiation",front:"Negotiation Strategy: Body Language",back:{def:"Strategically showing negative body language when presented with an offer you don't like. For instance, visibly flinching at a lowball price may cause your partner to recalibrate.",ex:""}},
+  {cat:"negotiation",front:"Negotiation Strategy: Set an Expiration Date",back:{def:"Give your negotiating partner a deadline to accept your offer or walk away. This forces the other side to get serious.",ex:""}},
+  {cat:"negotiation",front:"Negotiation Strategy: Win-Win",back:{def:"Work toward a situation where both sides feel they secured a win. An effective negotiator views their work as problem-solving and proposes a deal that addresses both sides' needs.",ex:""}},
+  {cat:"negotiation",front:"What are Negotiation Meetings?",back:{def:"Meetings used when a company wants to make a deal with another company for a partnership, or to provide or receive a product or service. Defined as a face-to-face or voice encounter to negotiate a deal.",ex:""}},
+  {cat:"negotiation",front:"How to Prepare for a Negotiation Meeting",back:{def:"1. Research the other party. 2. Know the objectives. 3. Have information ready. 4. Decide who leads. 5. Know how much you're willing to concede. 6. Know the limit of your authority. 7. Create a strategy, plan topics, pick a location, and plan the length.",ex:""}},
+  {cat:"negotiation",front:"What to Do During a Negotiation Meeting",back:{def:"1. Use the appropriate level of formality and tone. 2. Get the least important points out of the way first. 3. Build rapport with the other party. 4. Answer doubts and provide solutions. 5. Negotiate and try to reach an agreement.",ex:""}},
+  {cat:"negotiation",front:"What to Do After a Negotiation Meeting",back:{def:"If a deal was reached: complete documentation and comply. If no deal yet: do a follow-up. If unsuccessful: review what could have been done better or look for another business partner.",ex:""}},
+  {cat:"negotiation",front:"What is Rapport? (Negotiation)",back:{def:"Creating a bond between people through empathetic communication. Building rapport with the other party during a negotiation meeting is an important step toward reaching a successful agreement.",ex:""}},
+
+  {cat:"interview",front:"Interview Q1: Could you tell me about yourself and describe your background in brief?",back:{def:"Interviewers like to hear stories about candidates. Make sure your story has a great beginning, a riveting middle, and an end that makes the interviewer root for you to win the job.",ex:""}},
+  {cat:"interview",front:"Interview Q2: How did you hear about this position?",back:{def:"Employers want to know whether you are actively seeking out their company, heard of the role from a recruiter, or were recommended by a current employee. In short, they want to know how you got to them.",ex:""}},
+  {cat:"interview",front:"Interview Q3: What type of work environment do you prefer?",back:{def:"Be sure to do your homework on the organization and its culture before the interview. Your preferred environment should closely align to the company's workplace culture.",ex:""}},
+  {cat:"interview",front:"Interview Q4: How do you deal with pressure or stressful situations?",back:{def:"The employer wants to know: Do you hold down the fort or crumble under pressure? They want to make sure you won't have a meltdown when the pressure becomes intense and deadlines are looming.",ex:""}},
+  {cat:"interview",front:"Interview Q5: Do you prefer working independently or on a team?",back:{def:"Your answer should be informed by the research you've done on the company culture and the job. You should expect that most work environments will have some team aspect.",ex:""}},
+  {cat:"interview",front:"Interview Q6: When you're balancing multiple projects, how do you keep yourself organized?",back:{def:"Employers want to understand how you use your time and energy to stay productive. They also want to know if you have your own system for staying on track beyond the company's schedules. Emphasize that you adhere to deadlines.",ex:""}},
+  {cat:"interview",front:"Interview Q7: What did you do in the last year to improve your knowledge?",back:{def:"Employers want to know how people used their time differently. You don't have to feel scared if you didn't spend your time brushing up on skills or taking courses.",ex:""}},
+  {cat:"interview",front:"Interview Q8: What are your salary expectations?",back:{def:"Employers will always ask this because every position is budgeted, and they want to ensure your expectations are consistent with that budget before moving forward.",ex:""}},
+  {cat:"interview",front:"Interview Q9: Are you applying for other jobs?",back:{def:"Interviewers want to know if you're genuinely interested in this position. Honesty is the best policy. If applying elsewhere, say so. You don't have to say where unless you have another offer.",ex:""}},
+  {cat:"interview",front:"Interview Q10: From your resume it seems you took a gap year. Would you like to tell us why that was?",back:{def:"Gap years are more popular in some cultures than others. In some professions, gap years may have a negative connotation (the industry moves too fast and you're not up to date).",ex:""}},
+  {cat:"interview",front:"Bonus Interview Question: Do you have any questions for us?",back:{def:"Sometimes as a candidate you may have questions for the interviewer about the company, or other information you would like to know, so don't be afraid to ask.",ex:""}},
+];
+
+const catLabels={terms:"Business Term",idioms:"Business Idiom",negotiation:"Negotiation",interview:"Job Interview"};
+const catTagClass={terms:"tag-terms",idioms:"tag-idioms",negotiation:"tag-negotiation",interview:"tag-interview"};
+
+/* ════════════════════════════════════════════════════════════
+   FLASHCARD LOGIC
+════════════════════════════════════════════════════════════ */
+let activeFilter="all",searchQuery="",currentIndex=0,filtered=[],isFlipped=false;
+
+function getFiltered(){
+  return ALL_CARDS.filter(c=>{
+    if(activeFilter!=="all"&&c.cat!==activeFilter)return false;
+    if(!searchQuery)return true;
+    const q=searchQuery.toLowerCase();
+    return(c.front+" "+c.back.def+" "+(c.back.ex||"")).toLowerCase().includes(q);
+  });
+}
+
+function renderCard(){
+  const stage=document.getElementById("card-stage");
+  if(filtered.length===0){
+    stage.style.display="none";
+    document.querySelector(".controls").style.display="none";
+    document.querySelector(".progress-row").style.display="none";
+    let nr=document.getElementById("no-results-msg");
+    if(!nr){nr=document.createElement("p");nr.id="no-results-msg";nr.className="no-results";nr.textContent="No cards match your search.";stage.parentNode.insertBefore(nr,stage);}
+    return;
+  }
+  stage.style.display="";
+  document.querySelector(".controls").style.display="";
+  document.querySelector(".progress-row").style.display="";
+  const nr=document.getElementById("no-results-msg");if(nr)nr.remove();
+  const card=filtered[currentIndex];
+  isFlipped=false;stage.classList.remove("flipped");
+  const tc=catTagClass[card.cat];
+  document.getElementById("front-tag").className="card-tag "+tc;document.getElementById("front-tag").textContent=catLabels[card.cat];
+  document.getElementById("back-tag").className="card-tag "+tc;document.getElementById("back-tag").textContent=catLabels[card.cat];
+  document.getElementById("front-term").textContent=card.front;
+  const bc=document.getElementById("back-content");bc.innerHTML="";
+  if(card.back.def){const l=document.createElement("div");l.className="back-label";l.textContent=card.cat==="idioms"?"Meaning":"Definition";const t=document.createElement("div");t.className="back-text";t.style.whiteSpace="pre-line";t.textContent=card.back.def;bc.appendChild(l);bc.appendChild(t);}
+  if(card.back.ex){const l=document.createElement("div");l.className="back-label";l.textContent="Example";const t=document.createElement("div");t.className="back-example";t.style.whiteSpace="pre-line";t.textContent=card.back.ex;bc.appendChild(l);bc.appendChild(t);}
+  const pct=filtered.length===1?100:(currentIndex/(filtered.length-1))*100;
+  document.getElementById("prog-fill").style.width=pct+"%";
+  document.getElementById("prog-label").textContent="Card "+(currentIndex+1)+" of "+filtered.length;
+  document.getElementById("btn-prev").disabled=currentIndex===0;
+  document.getElementById("btn-next").disabled=currentIndex===filtered.length-1;
+}
+
+function flip(){isFlipped=!isFlipped;document.getElementById("card-stage").classList.toggle("flipped",isFlipped);}
+document.getElementById("card-stage").addEventListener("click",flip);
+document.getElementById("btn-flip").addEventListener("click",flip);
+document.getElementById("btn-prev").addEventListener("click",()=>{if(currentIndex>0){currentIndex--;renderCard();}});
+document.getElementById("btn-next").addEventListener("click",()=>{if(currentIndex<filtered.length-1){currentIndex++;renderCard();}});
+document.getElementById("btn-random").addEventListener("click",()=>{if(filtered.length>1){let r;do{r=Math.floor(Math.random()*filtered.length);}while(r===currentIndex);currentIndex=r;}renderCard();});
+document.querySelectorAll(".filter-btn").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    document.querySelectorAll(".filter-btn").forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");activeFilter=btn.dataset.cat;currentIndex=0;filtered=getFiltered();renderCard();
+  });
+});
+document.getElementById("search").addEventListener("input",e=>{searchQuery=e.target.value.trim();currentIndex=0;filtered=getFiltered();renderCard();});
+document.addEventListener("keydown",e=>{
+  if(document.getElementById("quiz-view").classList.contains("hidden")){
+    if(document.activeElement===document.getElementById("search"))return;
+    if(e.key==="ArrowLeft"&&currentIndex>0){currentIndex--;renderCard();}
+    if(e.key==="ArrowRight"&&currentIndex<filtered.length-1){currentIndex++;renderCard();}
+    if((e.key===" "||e.key==="Enter")&&document.activeElement!==document.getElementById("search")){e.preventDefault();flip();}
+  }
+});
+
+filtered=getFiltered();renderCard();
+
+/* ════════════════════════════════════════════════════════════
+   TAB SWITCHING
+════════════════════════════════════════════════════════════ */
+document.getElementById("tab-cards").addEventListener("click",()=>{
+  document.getElementById("tab-cards").classList.add("active");
+  document.getElementById("tab-quiz").classList.remove("active");
+  document.getElementById("cards-view").classList.remove("hidden");
+  document.getElementById("quiz-view").classList.add("hidden");
+  document.getElementById("filter-bar").style.display="";
+  document.getElementById("search-wrap").style.display="";
+});
+document.getElementById("tab-quiz").addEventListener("click",()=>{
+  document.getElementById("tab-quiz").classList.add("active");
+  document.getElementById("tab-cards").classList.remove("active");
+  document.getElementById("cards-view").classList.add("hidden");
+  document.getElementById("quiz-view").classList.remove("hidden");
+  document.getElementById("filter-bar").style.display="none";
+  document.getElementById("search-wrap").style.display="none";
+  showQuizSetup();
+});
+
+/* ════════════════════════════════════════════════════════════
+   QUIZ LOGIC
+════════════════════════════════════════════════════════════ */
+let quizQuestions=[],quizIndex=0,quizCorrect=0,quizAnswered=false,quizLog=[];
+
+function shuffle(arr){for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}return arr;}
+
+function showQuizSetup(){
+  document.getElementById("quiz-setup").classList.remove("hidden");
+  document.getElementById("quiz-panel").classList.add("hidden");
+  document.getElementById("quiz-results").classList.add("hidden");
+}
+
+/* Build multiple-choice question from a card */
+function buildQuestion(card,pool){
+  // Question: "What is the definition of [term]?"  or  "What does the idiom '[term]' mean?"
+  let qText;
+  if(card.cat==="idioms") qText=`What does the idiom "<strong>${card.front}</strong>" mean?`;
+  else if(card.cat==="interview") qText=`When answering the interview question "<strong>${card.front.replace(/^Interview Q\d+:\s*/,"")}</strong>", what is the key advice?`;
+  else if(card.cat==="negotiation") qText=`<strong>${card.front}</strong> — which of the following best describes it?`;
+  else qText=`What is the definition of <strong>${card.front}</strong>?`;
+
+  const correct=card.back.def;
+
+  // pick 3 wrong answers from same category first, then any
+  const samePool=pool.filter(c=>c!==card&&c.back.def&&c.back.def!==correct);
+  shuffle(samePool);
+  const wrongPool=samePool.slice(0,3);
+  // if not enough in same cat, fill from all
+  if(wrongPool.length<3){
+    const extra=ALL_CARDS.filter(c=>c!==card&&c.back.def&&c.back.def!==correct&&!wrongPool.includes(c));
+    shuffle(extra);
+    while(wrongPool.length<3&&extra.length)wrongPool.push(extra.shift());
+  }
+  const options=shuffle([correct,...wrongPool.map(c=>c.back.def)]);
+  return{card,qText,correct,options};
+}
+
+document.getElementById("btn-start-quiz").addEventListener("click",()=>{
+  const cat=document.getElementById("quiz-cat").value;
+  let count=parseInt(document.getElementById("quiz-count").value)||10;
+  const pool=ALL_CARDS.filter(c=>cat==="all"||c.cat===cat).filter(c=>c.back.def);
+  if(pool.length<4){alert("Not enough cards in this category. Choose a larger set.");return;}
+  count=Math.min(count,pool.length);
+  count=Math.max(count,1);
+  const selected=shuffle([...pool]).slice(0,count);
+  quizQuestions=selected.map(c=>buildQuestion(c,pool));
+  quizIndex=0;quizCorrect=0;quizLog=[];
+  document.getElementById("quiz-setup").classList.add("hidden");
+  document.getElementById("quiz-results").classList.add("hidden");
+  document.getElementById("quiz-panel").classList.remove("hidden");
+  renderQuizQuestion();
+});
+
+function renderQuizQuestion(){
+  quizAnswered=false;
+  const q=quizQuestions[quizIndex];
+  const total=quizQuestions.length;
+  document.getElementById("quiz-meta").textContent="Question "+(quizIndex+1)+" of "+total;
+  document.getElementById("quiz-score-live").textContent="Score: "+quizCorrect;
+  const pct=((quizIndex)/total)*100;
+  document.getElementById("quiz-prog-fill").style.width=pct+"%";
+
+  const tagEl=document.getElementById("quiz-q-tag");
+  tagEl.className="quiz-q-tag card-tag "+catTagClass[q.card.cat];
+  tagEl.textContent=catLabels[q.card.cat];
+
+  document.getElementById("quiz-question").innerHTML=q.qText;
+
+  const opts=document.getElementById("quiz-options");
+  opts.innerHTML="";
+  const letters=["A","B","C","D"];
+  q.options.forEach((opt,i)=>{
+    const btn=document.createElement("button");
+    btn.className="quiz-opt";
+    btn.innerHTML=`<span class="opt-letter">${letters[i]}</span><span>${truncate(opt,180)}</span>`;
+    btn.dataset.answer=opt;
+    btn.addEventListener("click",()=>handleAnswer(opt,q,btn));
+    opts.appendChild(btn);
+  });
+
+  const fb=document.getElementById("quiz-feedback");fb.className="quiz-feedback";fb.innerHTML="";
+  document.getElementById("btn-next-q").classList.remove("show");
+}
+
+function truncate(str,max){return str.length>max?str.slice(0,max)+"…":str;}
+
+function handleAnswer(chosen,q,clickedBtn){
+  if(quizAnswered)return;
+  quizAnswered=true;
+  const isCorrect=chosen===q.correct;
+  if(isCorrect)quizCorrect++;
+  document.getElementById("quiz-score-live").textContent="Score: "+quizCorrect;
+
+  // style options
+  const allOpts=document.querySelectorAll(".quiz-opt");
+  allOpts.forEach(btn=>{
+    btn.disabled=true;
+    if(btn.dataset.answer===q.correct){
+      if(btn===clickedBtn)btn.classList.add("correct");
+      else btn.classList.add("reveal-correct");
+    }else if(btn===clickedBtn&&!isCorrect){
+      btn.classList.add("wrong");
+    }
+  });
+
+  // feedback
+  const fb=document.getElementById("quiz-feedback");
+  if(isCorrect){
+    fb.className="quiz-feedback fb-correct show";
+    fb.innerHTML=`<strong>✅ Correct!</strong>${q.card.back.ex?`<span>${q.card.back.ex}</span>`:""}`;
+  }else{
+    fb.className="quiz-feedback fb-wrong show";
+    fb.innerHTML=`<strong>❌ Not quite.</strong> The correct answer is: <em>${truncate(q.correct,200)}</em>`;
+  }
+
+  quizLog.push({q,chosen,isCorrect});
+
+  const nextBtn=document.getElementById("btn-next-q");
+  nextBtn.textContent=quizIndex===quizQuestions.length-1?"See Results →":"Next question →";
+  nextBtn.classList.add("show");
+}
+
+document.getElementById("btn-next-q").addEventListener("click",()=>{
+  quizIndex++;
+  if(quizIndex>=quizQuestions.length){showResults();}
+  else{renderQuizQuestion();}
+});
+
+function showResults(){
+  document.getElementById("quiz-panel").classList.add("hidden");
+  document.getElementById("quiz-results").classList.remove("hidden");
+  const total=quizQuestions.length;
+  const pct=Math.round((quizCorrect/total)*100);
+
+  // ring
+  const r=55,circ=2*Math.PI*r;
+  const fill=document.getElementById("ring-fill");
+  fill.style.strokeDasharray=circ;
+  fill.style.strokeDashoffset=circ;
+  const color=pct>=80?"var(--correct)":pct>=50?"var(--gold)":"var(--wrong)";
+  fill.style.stroke=color;
+  setTimeout(()=>{fill.style.strokeDashoffset=circ-(pct/100)*circ;},50);
+
+  document.getElementById("result-pct").textContent=pct+"%";
+  document.getElementById("result-pct").style.color=color;
+
+  let title,sub;
+  if(pct===100){title="🏆 Perfect Score!";sub="Outstanding! You know this material inside and out.";}
+  else if(pct>=80){title="🎉 Excellent!";sub="Great job! You're well prepared for your exam.";}
+  else if(pct>=60){title="👍 Good Effort!";sub="Solid performance. Review the missed questions below.";}
+  else if(pct>=40){title="📖 Keep Studying";sub="You're making progress. Focus on the areas you missed.";}
+  else{title="💪 Don't Give Up";sub="Go back to the flashcards and try again. You've got this!";}
+
+  document.getElementById("result-title").textContent=title;
+  document.getElementById("result-sub").textContent=sub;
+  document.getElementById("rb-correct").textContent=quizCorrect;
+  document.getElementById("rb-wrong").textContent=total-quizCorrect;
+  document.getElementById("rb-total").textContent=total;
+
+  // review
+  const rev=document.getElementById("result-review");
+  rev.innerHTML="<h3>Question Review</h3>";
+  quizLog.forEach((entry,i)=>{
+    const div=document.createElement("div");
+    div.className="review-item "+(entry.isCorrect?"ri-correct":"ri-wrong");
+    div.innerHTML=`<div class="ri-q">${i+1}. ${entry.q.card.front}</div>`+
+      (entry.isCorrect
+        ? `<div class="ri-ok">✅ Correct</div>`
+        : `<div class="ri-yours">Your answer: ${truncate(entry.chosen,120)}</div>`+
+          `<div class="ri-correct-ans">✅ Correct: ${truncate(entry.q.correct,160)}</div>`
+      );
+    rev.appendChild(div);
+  });
+}
+
+document.getElementById("btn-retry").addEventListener("click",()=>{
+  // same questions, reshuffled options
+  quizIndex=0;quizCorrect=0;quizLog=[];
+  shuffle(quizQuestions);
+  quizQuestions=quizQuestions.map(q=>{
+    const opts=shuffle([...q.options]);
+    return{...q,options:opts};
+  });
+  document.getElementById("quiz-results").classList.add("hidden");
+  document.getElementById("quiz-panel").classList.remove("hidden");
+  renderQuizQuestion();
+});
+
+document.getElementById("btn-new-quiz").addEventListener("click",showQuizSetup);
+</script>
+</body>
+</html>
